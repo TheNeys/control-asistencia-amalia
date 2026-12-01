@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col md:flex-row">
+
+    <div class="bg-slate-900 text-white p-4 flex items-center justify-between md:hidden">
+        <div>
+            <h1 class="font-bold text-lg">Amalia e Hijos</h1>
+            <p class="text-xs text-slate-400">Panel de Administración</p>
+        </div>
+        <button type="button" onclick="document.getElementById('sidebar-menu').classList.toggle('hidden')"
+            class="bg-slate-800 px-3 py-2 rounded text-sm font-semibold">
+            ☰ Menú
+        </button>
+    </div>
+
+    <aside id="sidebar-menu" class="hidden md:flex md:flex-col md:w-64 bg-slate-900 text-white shrink-0 justify-between">
+        <div>
+            <div class="hidden md:block p-6 border-b border-slate-800">
+                <h1 class="text-xl font-bold">Amalia e Hijos</h1>
+                <p class="text-xs text-slate-400 mt-1">Panel de Administración</p>
+            </div>
+
+            <nav class="p-3 space-y-1 text-sm">
+                <a href="/dashboard" class="block bg-blue-600 text-white font-semibold px-4 py-2.5 rounded-lg">Inicio</a>
+                <a href="/trabajadores" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Trabajadores</a>
+                <a href="/jornadas" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Jornadas Laborales</a>
+                <a href="/horas-extras" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Horas Extraordinarias</a>
+                <a href="/justificaciones" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Justificaciones</a>
+                <a href="/incidencias" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Incidencias de Marcaje</a>
+                <a href="/feriados" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Días Feriados</a>
+                <a href="/reportes" class="block text-slate-300 hover:bg-slate-800 px-4 py-2.5 rounded-lg">Reportes </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <p class="text-xs text-slate-400 mb-2 truncate">Sesión: {{ nombre_usuario }}</p>
+            <a href="/salir" class="block text-center bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-4 rounded-lg">
+                Cerrar Sesión
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-8 overflow-x-hidden">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Resumen de Hoy</h2>
+                <span id="fecha-hoy" class="bg-white border border-gray-200 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm self-start sm:self-auto">
+                    Fecha actual
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs font-semibold text-gray-500">Personal Presente</p>
+                    <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ presentes }} <span class="text-sm font-normal text-gray-400">/ {{ total_activos }}</span></p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs font-semibold text-gray-500">Ausentes</p>
+                    <p class="text-3xl font-extrabold text-red-600 mt-1">{{ ausentes }}</p>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <p class="text-xs font-semibold text-gray-500">Con Atraso</p>
+                    <p class="text-3xl font-extrabold text-amber-500 mt-1">{{ atrasos }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+                <h3 class="text-base font-bold text-gray-800 mb-4">Módulos del Sistema</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                    <a href="/trabajadores" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">1. Trabajadores</p>
+                        <p class="text-xs text-gray-500 mt-1">CRUD completo, validación RUT/correo y bloqueo PK.</p>
+                    </a>
+                    <a href="/jornadas" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">2. Jornadas Laborales</p>
+                        <p class="text-xs text-gray-500 mt-1">Horarios programados para cálculo de atrasos y extras.</p>
+                    </a>
+                    <a href="/horas-extras" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">3. Horas Extraordinarias</p>
+                        <p class="text-xs text-gray-500 mt-1">Aprobación y rechazo de horas extras generadas.</p>
+                    </a>
+                    <a href="/justificaciones" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">4. Justificaciones</p>
+                        <p class="text-xs text-gray-500 mt-1">Asociadas a inasistencias, atrasos o incidencias.</p>
+                    </a>
+                    <a href="/incidencias" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">5. Incidencias de Marcaje</p>
+                        <p class="text-xs text-gray-500 mt-1">Regularización de olvidos de entrada o salida.</p>
+                    </a>
+                    <a href="/reportes" class="border border-gray-200 hover:border-blue-500 p-4 rounded-xl transition">
+                        <p class="font-bold text-gray-800">6. Reportes</p>
+                        <p class="text-xs text-gray-500 mt-1">Porcentaje de asistencia por días hábiles y logs.</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const opciones = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('fecha-hoy').textContent = 'Fecha: ' + new Date().toLocaleDateString('es-CL', opciones);
+    </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Trabajador - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900 text-white p-4 shadow-md">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+            <div>
+                <span class="font-bold text-lg">Amalia e Hijos</span>
+                <span class="text-xs text-slate-400 block">Terminal de Asistencia</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <a href="/mis-asistencias" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Mis Asistencias</a>
+                <a href="/mis-justificaciones" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Mis Justificaciones</a>
+                <a href="/mis-feriados" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Feriados</a>
+                <a href="/salir" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg font-medium">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg max-w-md w-full text-center border border-gray-200">
+            
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Hola, {{ nombre_usuario }}</h1>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Control de jornada laboral</p>
+
+            <div class="my-5 bg-gray-50 py-3 px-4 rounded-xl border border-gray-200">
+                <p id="reloj-actual" class="text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-wider">--:--:--</p>
+                <p id="fecha-actual" class="text-xs text-gray-500 mt-1 capitalize">Cargando fecha...</p>
+            </div>
+
+            <div class="text-left">
+                {% include 'partials/_flash.html' %}
+            </div>
+
+            {% if confirmacion %}
+            <div class="mb-5 bg-emerald-50 border border-emerald-300 text-emerald-900 p-4 rounded-xl text-left">
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Comprobante de Marcaje</p>
+                <p class="text-sm font-bold mt-1">{{ confirmacion.tipo }} registrada a las {{ confirmacion.hora }}</p>
+                <p class="text-xs text-emerald-800 mt-1">{{ confirmacion.detalle }}</p>
+            </div>
+            {% endif %}
+
+            {% if estado_marcaje == 'BLOQUEADO_PENDIENTE' %}
+                <div class="bg-red-50 border border-red-300 text-red-800 p-4 rounded-xl text-left text-xs sm:text-sm">
+                    <p class="font-bold">Salida pendiente de regularización</p>
+                    <p class="mt-1">Tienes una entrada del día <strong>{{ asistencia_info.fecha_fmt }}</strong> ({{ asistencia_info.entrada_fmt }}) sin salida registrada.</p>
+                    <p class="mt-2">Solicita al administrador regularizar esta incidencia para habilitar nuevos marcajes.</p>
+                </div>
+
+            {% elif estado_marcaje == 'SIN_JORNADA_HOY' %}
+                <div class="bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl text-left text-xs sm:text-sm mb-4">
+                    <p class="font-bold">Sin jornada laboral asignada hoy</p>
+                    <p class="mt-1">No tienes un turno programado para la fecha de hoy, por lo que el registro de asistencia está deshabilitado.</p>
+                    {% if asistencia_info and asistencia_info.proximo_turno %}
+                    <p class="mt-2 text-xs text-amber-800">Próximo turno asignado: <strong>{{ asistencia_info.proximo_turno }}</strong></p>
+                    {% else %}
+                    <p class="mt-2 text-xs text-amber-800">Consulta con el administrador si corresponde asignarte un horario.</p>
+                    {% endif %}
+                </div>
+
+                <button type="button" disabled class="w-full bg-gray-300 text-gray-500 font-bold py-3.5 px-4 rounded-xl text-base sm:text-lg cursor-not-allowed select-none">
+                    Registrar Entrada (No disponible)
+                </button>
+
+            {% elif estado_marcaje == 'SIN_ENTRADA' %}
+                {% if asistencia_info and asistencia_info.turno_hoy %}
+                <p class="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg py-1.5 px-3 mb-3 font-semibold">
+                    Turno asignado hoy: {{ asistencia_info.turno_hoy }} hrs
+                </p>
+                {% endif %}
+
+                <form action="/asistencia/entrada" method="POST">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-base sm:text-lg shadow transition">
+                        Registrar Entrada
+                    </button>
+                </form>
+
+            {% elif estado_marcaje == 'ENTRADA_ABIERTA' %}
+                <div class="mb-4 bg-blue-50 border border-blue-200 text-blue-900 p-3 rounded-xl text-xs sm:text-sm">
+                    <p>Turno iniciado a las <strong>{{ asistencia_info.entrada_fmt }}</strong></p>
+                    {% if asistencia_info.estado_asistencia == 'A' %}
+                        <p class="text-amber-700 font-semibold mt-1">Ingreso con atraso: {{ asistencia_info.atraso_fmt }}</p>
+                    {% else %}
+                        <p class="text-emerald-700 font-semibold mt-1">Ingreso puntual</p>
+                    {% endif %}
+                </div>
+
+                <form action="/asistencia/salida" method="POST">
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 px-4 rounded-xl text-base sm:text-lg shadow transition">
+                        Registrar Salida
+                    </button>
+                </form>
+
+            {% elif estado_marcaje == 'JORNADA_COMPLETADA' %}
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-left text-xs sm:text-sm space-y-1.5">
+                    <p class="font-bold text-slate-800 text-center mb-2">Jornada Completada Hoy</p>
+                    <div class="flex justify-between"><span class="text-gray-500">Hora Entrada:</span><span class="font-semibold">{{ asistencia_info.entrada_fmt }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Hora Salida:</span><span class="font-semibold">{{ asistencia_info.salida_fmt }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Horas Trabajadas:</span><span class="font-bold text-blue-700">{{ asistencia_info.trabajado_fmt }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Atraso:</span><span class="font-semibold">{{ asistencia_info.atraso_fmt }}</span></div>
+                </div>
+            {% endif %}
+
+        </div>
+    </main>
+
+    <script>
+        function actualizarReloj() {
+            const ahora = new Date();
+            document.getElementById('reloj-actual').textContent = ahora.toLocaleTimeString('es-CL', { hour12: false });
+            document.getElementById('fecha-actual').textContent = ahora.toLocaleDateString('es-CL', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+        actualizarReloj();
+        setInterval(actualizarReloj, 1000);
+    </script>
+
+</body>
+</html>

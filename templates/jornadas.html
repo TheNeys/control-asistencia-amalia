@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenedor de Jornadas Laborales - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-3 sm:p-8">
+    <div class="max-w-6xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md">
+        <div class="mb-6">
+            <a href="/dashboard" class="text-xs sm:text-sm text-gray-600 hover:text-blue-600 font-semibold">← Volver al Menú Principal</a>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">Asignación de Jornadas Laborales</h1>
+            <p class="text-xs text-gray-500 mt-1">Selecciona un trabajador, marca uno o varios días en el calendario y define su horario.</p>
+        </div>
+
+        {% include 'partials/_flash.html' %}
+
+        {% if jornada_editar %}
+        <form method="POST" action="/jornadas/editar/{{ jornada_editar.id_jornada }}" class="bg-yellow-50 border border-yellow-300 p-4 rounded-xl mb-6">
+            <h2 class="text-sm font-bold text-yellow-800 mb-3">Editando Turno #{{ jornada_editar.id_jornada }} (Clave Primaria bloqueada)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">ID (PK)</label>
+                    <input type="text" value="#{{ jornada_editar.id_jornada }}" readonly disabled class="w-full border rounded px-3 py-2 text-sm bg-gray-100 text-gray-500 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Trabajador</label>
+                    <input type="text" value="{{ jornada_editar.nombres }} {{ jornada_editar.apellido_paterno }}" readonly disabled class="w-full border rounded px-3 py-2 text-sm bg-gray-100 text-gray-500 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Fecha Asignada</label>
+                    <input type="date" name="fecha" value="{{ jornada_editar.fecha or '' }}" class="w-full border rounded px-3 py-2 text-sm bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Entrada Prog.</label>
+                    <input type="time" name="hora_ingreso_prog" value="{{ jornada_editar.ingreso_fmt }}" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Salida Prog.</label>
+                    <input type="time" name="hora_salida_prog" value="{{ jornada_editar.salida_fmt }}" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-3">
+                <a href="/jornadas" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded text-xs sm:text-sm font-semibold">Cancelar</a>
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded text-xs sm:text-sm font-semibold">Guardar Cambios</button>
+            </div>
+        </form>
+        {% endif %}
+
+        <!-- Bloque Superior: Selector de Trabajador + Calendario Interactivo -->
+        <form id="form-calendario" method="POST" action="/jornadas/agregar" class="bg-slate-50 border border-slate-200 p-4 sm:p-5 rounded-xl mb-8">
+            <input type="hidden" name="fechas_seleccionadas" id="fechas_seleccionadas" value="">
+            <input type="hidden" name="anio" value="{{ anio }}">
+            <input type="hidden" name="mes" value="{{ mes }}">
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-5">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">1. Seleccionar Trabajador</label>
+                    <select id="select-trabajador" name="rut_trabajador" onchange="cambiarTrabajador(this.value)" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white font-medium focus:ring-2 focus:ring-blue-500">
+                        {% for t in trabajadores %}
+                        <option value="{{ t.rut }}" {% if t.rut == rut_sel %}selected{% endif %}>
+                            {{ t.rut }} - {{ t.nombres }} {{ t.apellido_paterno }} {{ t.apellido_materno }}
+                        </option>
+                        {% else %}
+                        <option value="">No hay trabajadores operativos activos</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">2. Hora Entrada Prog.</label>
+                    <input type="time" name="hora_ingreso_prog" value="09:00" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">3. Hora Salida Prog.</label>
+                    <input type="time" name="hora_salida_prog" value="18:00" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 bg-white p-3 rounded-lg border border-gray-200">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <a href="/jornadas?rut={{ rut_sel }}&anio={{ prev_anio }}&mes={{ prev_mes }}"
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold">
+                        ← Anterior
+                    </a>
+                    <span class="text-sm sm:text-base font-extrabold text-gray-800 min-w-[140px] text-center">
+                        {{ nombre_mes }} {{ anio }}
+                    </span>
+                    <a href="/jornadas?rut={{ rut_sel }}&anio={{ next_anio }}&mes={{ next_mes }}"
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-1.5 rounded-lg text-xs font-bold">
+                        Siguiente →
+                    </a>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="seleccionarDiasHabiles(4)"
+                        class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                        Lun a Vie
+                    </button>
+                    <button type="button" onclick="seleccionarDiasHabiles(5)"
+                        class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                        Lun a Sáb
+                    </button>
+                    <button type="button" onclick="limpiarSeleccion()"
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                        Limpiar
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 mb-4">
+                <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-gray-500 mb-2">
+                    <div>Lun</div>
+                    <div>Mar</div>
+                    <div>Mié</div>
+                    <div>Jue</div>
+                    <div>Vie</div>
+                    <div class="text-blue-600">Sáb</div>
+                    <div class="text-red-500">Dom</div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1.5">
+                    {% for semana in calendario_semanas %}
+                        {% for dia in semana %}
+                            {% if dia is none %}
+                                <div class="h-14 sm:h-16 rounded-lg bg-gray-50/70"></div>
+                            {% else %}
+                                <button type="button"
+                                    data-fecha="{{ dia.iso }}"
+                                    data-weekday="{{ dia.weekday }}"
+                                    data-feriado="{{ '1' if dia.feriado else '0' }}"
+                                    data-asignado="{{ '1' if dia.asignado else '0' }}"
+                                    {% if dia.feriado %}disabled{% else %}onclick="toggleDia(this)"{% endif %}
+                                    title="{% if dia.feriado %}Bloqueado por feriado: {{ dia.feriado }}{% elif dia.asignado %}Asignado: {{ dia.asignado.horario }}{% else %}Clic para seleccionar{% endif %}"
+                                    class="dia-celda h-14 sm:h-16 rounded-lg border p-1.5 flex flex-col justify-between text-left transition-all select-none
+                                    {% if dia.feriado %}
+                                        border-red-200 bg-red-50/80 opacity-75 cursor-not-allowed
+                                    {% elif dia.asignado %}
+                                        border-emerald-300 bg-emerald-50 hover:border-emerald-500 cursor-pointer
+                                    {% else %}
+                                        border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer
+                                    {% endif %}">
+                                    <div class="flex items-center justify-between w-full">
+                                        <span class="text-xs sm:text-sm font-bold {% if dia.es_hoy %}bg-slate-800 text-white px-1.5 rounded{% elif dia.feriado %}text-red-600{% else %}text-gray-800{% endif %}">
+                                            {{ dia.num }}
+                                        </span>
+                                        <span class="check-marca hidden text-xs font-extrabold text-white bg-blue-600 rounded-full w-4 h-4 flex items-center justify-center">✓</span>
+                                    </div>
+
+                                    {% if dia.feriado %}
+                                        <span class="etiqueta-estado text-[10px] leading-tight font-semibold text-red-600 truncate w-full">
+                                            {{ dia.feriado }}
+                                        </span>
+                                    {% elif dia.asignado %}
+                                        <span class="etiqueta-estado text-[10px] leading-tight font-bold text-emerald-700 truncate w-full">
+                                            {{ dia.asignado.horario }}
+                                        </span>
+                                    {% else %}
+                                        <span class="etiqueta-estado text-[10px] leading-tight text-gray-400">
+                                            Libre
+                                        </span>
+                                    {% endif %}
+                                </button>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-gray-100 text-xs text-gray-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Seleccionado ahora</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Ya tiene turno asignado</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 border border-red-300 inline-block"></span> Día feriado (bloqueado)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p class="text-xs sm:text-sm font-semibold text-gray-700">
+                    Días marcados para asignar: <span id="contador-dias" class="text-blue-600 font-extrabold">0</span>
+                </p>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold shadow">
+                    + Asignar Horario a Días Seleccionados
+                </button>
+            </div>
+        </form>
+
+        <!-- Bloque Inferior Compacto: 1 fila por trabajador con ventana emergente -->
+        <div class="mb-3">
+            <h2 class="text-lg font-bold text-gray-800">Turnos Asignados por Trabajador</h2>
+            <p class="text-xs text-gray-500">Presiona "Ver Turnos" para revisar, editar o eliminar los días específicos asignados a cada trabajador.</p>
+        </div>
+
+        <form method="GET" action="/jornadas" class="bg-gray-50 p-3 rounded-lg border mb-4 flex flex-col sm:flex-row gap-2">
+            <input type="hidden" name="rut" value="{{ rut_sel }}">
+            <input type="hidden" name="anio" value="{{ anio }}">
+            <input type="hidden" name="mes" value="{{ mes }}">
+            <input type="text" name="q" value="{{ filtro_q }}" placeholder="Buscar trabajador por RUT o nombre..." class="flex-1 border rounded px-3 py-2 text-sm bg-white">
+            <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded text-sm font-semibold">Buscar</button>
+            <a href="/jornadas?rut={{ rut_sel }}&anio={{ anio }}&mes={{ mes }}" class="bg-gray-300 text-gray-800 px-3 py-2 rounded text-sm font-semibold text-center">Limpiar</a>
+        </form>
+
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="py-3 px-4">RUT</th>
+                        <th class="py-3 px-4">Trabajador</th>
+                        <th class="py-3 px-4">Resumen de Asignación</th>
+                        <th class="py-3 px-4 text-center">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for item in resumen_trabajadores %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4 font-bold text-gray-700">{{ item.rut }}</td>
+                        <td class="py-3 px-4 font-medium">{{ item.nombre_completo }}</td>
+                        <td class="py-3 px-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                {% if item.dias_especificos > 0 %}
+                                    <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                                        {{ item.dias_especificos }} día(s) asignado(s)
+                                    </span>
+                                {% endif %}
+                                {% if item.tiene_base %}
+                                    <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                                        Turno Base General
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button type="button"
+                                data-rut="{{ item.rut }}"
+                                data-nombre="{{ item.nombre_completo }}"
+                                data-turnos='{{ item.turnos | tojson }}'
+                                onclick="abrirModalTurnos(this)"
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">
+                                Ver Turnos ({{ item.turnos | length }})
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="py-6 text-center text-gray-500">No hay trabajadores con jornadas asignadas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Ventana Modal con los días asignados del trabajador -->
+    <div id="modal-turnos" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="cerrarModalSiFondo(event)">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-titulo" class="text-base sm:text-lg font-bold">Turnos Asignados</h3>
+                    <p id="modal-subtitulo" class="text-xs text-slate-300 mt-0.5">RUT: --</p>
+                </div>
+                <button type="button" onclick="cerrarModalTurnos()" class="text-slate-300 hover:text-white text-xl font-bold px-2">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 max-h-[70vh] overflow-y-auto">
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 border-b">
+                                <th class="py-2.5 px-3">Fecha</th>
+                                <th class="py-2.5 px-3">Día</th>
+                                <th class="py-2.5 px-3">Entrada</th>
+                                <th class="py-2.5 px-3">Salida</th>
+                                <th class="py-2.5 px-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-tabla-body" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 px-5 py-3 border-t flex justify-end">
+                <button type="button" onclick="cerrarModalTurnos()" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const seleccionadas = new Set();
+
+        function cambiarTrabajador(rut) {
+            window.location.href = `/jornadas?rut=${encodeURIComponent(rut)}&anio={{ anio }}&mes={{ mes }}`;
+        }
+
+        function actualizarVistaCelda(btn, activa) {
+            if (btn.dataset.feriado === '1') return;
+            const check = btn.querySelector('.check-marca');
+            const asignado = btn.dataset.asignado === '1';
+
+            if (activa) {
+                btn.className = 'dia-celda h-14 sm:h-16 rounded-lg border-2 border-blue-600 bg-blue-100/80 p-1.5 flex flex-col justify-between text-left transition-all cursor-pointer select-none shadow-sm';
+                check.classList.remove('hidden');
+            } else {
+                check.classList.add('hidden');
+                if (asignado) {
+                    btn.className = 'dia-celda h-14 sm:h-16 rounded-lg border border-emerald-300 bg-emerald-50 hover:border-emerald-500 p-1.5 flex flex-col justify-between text-left transition-all cursor-pointer select-none';
+                } else {
+                    btn.className = 'dia-celda h-14 sm:h-16 rounded-lg border border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 p-1.5 flex flex-col justify-between text-left transition-all cursor-pointer select-none';
+                }
+            }
+        }
+
+        function sincronizarInput() {
+            const arr = Array.from(seleccionadas).sort();
+            document.getElementById('fechas_seleccionadas').value = arr.join(',');
+            document.getElementById('contador-dias').textContent = arr.length;
+        }
+
+        function toggleDia(btn) {
+            if (btn.dataset.feriado === '1') return;
+            const fecha = btn.dataset.fecha;
+            if (seleccionadas.has(fecha)) {
+                seleccionadas.delete(fecha);
+                actualizarVistaCelda(btn, false);
+            } else {
+                seleccionadas.add(fecha);
+                actualizarVistaCelda(btn, true);
+            }
+            sincronizarInput();
+        }
+
+        function limpiarSeleccion() {
+            seleccionadas.clear();
+            document.querySelectorAll('.dia-celda').forEach(btn => actualizarVistaCelda(btn, false));
+            sincronizarInput();
+        }
+
+        function seleccionarDiasHabiles(maxWeekday) {
+            limpiarSeleccion();
+            document.querySelectorAll('.dia-celda').forEach(btn => {
+                const wd = parseInt(btn.dataset.weekday, 10);
+                const feriado = btn.dataset.feriado === '1';
+                if (wd <= maxWeekday && !feriado) {
+                    seleccionadas.add(btn.dataset.fecha);
+                    actualizarVistaCelda(btn, true);
+                }
+            });
+            sincronizarInput();
+        }
+
+        function abrirModalTurnos(btn) {
+            const nombre = btn.dataset.nombre;
+            const rut = btn.dataset.rut;
+            const turnos = JSON.parse(btn.dataset.turnos);
+
+            document.getElementById('modal-titulo').textContent = nombre;
+            document.getElementById('modal-subtitulo').textContent = `RUT: ${rut} — ${turnos.length} turno(s) registrado(s)`;
+
+            const tbody = document.getElementById('modal-tabla-body');
+            tbody.innerHTML = '';
+
+            turnos.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                const badgeFecha = t.es_base
+                    ? `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">${t.fecha_fmt}</span>`
+                    : `<span class="font-bold text-gray-800">${t.fecha_fmt}</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3">${badgeFecha}</td>
+                    <td class="py-2.5 px-3 text-gray-500">${t.dia_semana}</td>
+                    <td class="py-2.5 px-3 text-emerald-700 font-semibold">${t.ingreso_fmt} hrs</td>
+                    <td class="py-2.5 px-3 text-blue-700 font-semibold">${t.salida_fmt} hrs</td>
+                    <td class="py-2.5 px-3 text-center space-x-1.5">
+                        <a href="/jornadas?editar=${t.id_jornada}&rut={{ rut_sel }}&anio={{ anio }}&mes={{ mes }}"
+                           class="bg-yellow-500 hover:bg-yellow-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Editar</a>
+                        <a href="/jornadas/eliminar/${t.id_jornada}"
+                           onclick="return confirm('¿Eliminar este turno asignado?')"
+                           class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Eliminar</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('modal-turnos').classList.remove('hidden');
+        }
+
+        function cerrarModalTurnos() {
+            document.getElementById('modal-turnos').classList.add('hidden');
+        }
+
+        function cerrarModalSiFondo(e) {
+            if (e.target.id === 'modal-turnos') {
+                cerrarModalTurnos();
+            }
+        }
+    </script>
+</body>
+</html>

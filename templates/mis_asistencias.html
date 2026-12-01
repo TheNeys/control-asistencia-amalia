@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Asistencias - Comercial Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 sm:p-8">
+    <div class="max-w-5xl mx-auto bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <div>
+                <a href="/portal-trabajador" class="text-xs sm:text-sm text-blue-400 hover:underline font-semibold">← Volver al Marcaje</a>
+                <h1 class="text-2xl font-bold mt-1">Historial de Asistencia</h1>
+                <p class="text-xs text-slate-400">Trabajador: {{ nombre_usuario }}</p>
+            </div>
+            <a href="/salir" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg self-start sm:self-auto">
+                Cerrar Sesión
+            </a>
+        </div>
+
+        <form method="GET" action="/mis-asistencias" class="bg-slate-900/70 p-4 rounded-xl border border-slate-700 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Desde</label>
+                <input type="date" name="desde" value="{{ filtro_desde }}" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Hasta</label>
+                <input type="date" name="hasta" value="{{ filtro_hasta }}" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white">
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded text-sm flex-1">Filtrar</button>
+                <a href="/mis-asistencias" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-2 rounded text-sm">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-slate-950 text-slate-300">
+                        <th class="py-3 px-4">Fecha</th>
+                        <th class="py-3 px-4">Entrada</th>
+                        <th class="py-3 px-4">Salida</th>
+                        <th class="py-3 px-4">Atraso</th>
+                        <th class="py-3 px-4">Horas Trabajadas</th>
+                        <th class="py-3 px-4">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    {% for r in registros %}
+                    <tr class="hover:bg-slate-700/40">
+                        <td class="py-3 px-4 font-semibold">{{ r.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ r.entrada_fmt }}</td>
+                        <td class="py-3 px-4">{{ r.salida_fmt }}</td>
+                        <td class="py-3 px-4 text-amber-400">{{ r.atraso_fmt }}</td>
+                        <td class="py-3 px-4 text-emerald-400 font-semibold">{{ r.trabajado_fmt }}</td>
+                        <td class="py-3 px-4">
+                            {% if r.estado_asistencia == 'P' %}
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded text-xs font-bold">Presente</span>
+                            {% elif r.estado_asistencia == 'A' %}
+                                <span class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-xs font-bold">Con Atraso</span>
+                            {% elif r.estado_asistencia == 'I' %}
+                                <span class="bg-red-500/20 text-red-300 px-2 py-1 rounded text-xs font-bold">Incidencia (Sin Salida)</span>
+                            {% elif r.estado_asistencia == 'R' %}
+                                <span class="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs font-bold">Revisión (Sin Entrada)</span>
+                            {% else %}
+                                <span class="bg-slate-600 text-slate-200 px-2 py-1 rounded text-xs font-bold">Ausente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-slate-400">No hay registros de asistencia en el rango seleccionado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

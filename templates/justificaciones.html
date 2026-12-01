@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenedor de Justificaciones - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-3 sm:p-8">
+    <div class="max-w-6xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md">
+        <div class="mb-6">
+            <a href="/dashboard" class="text-xs sm:text-sm text-gray-600 hover:text-blue-600 font-semibold">← Volver al Menú Principal</a>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">Justificaciones de Inasistencias y Atrasos</h1>
+            <p class="text-xs text-gray-500 mt-1">Revisa, aprueba o rechaza las justificaciones enviadas por los trabajadores.</p>
+        </div>
+
+        {% include 'partials/_flash.html' %}
+
+        <!-- Filtros -->
+        <form method="GET" action="/justificaciones" class="bg-gray-50 p-3 rounded-lg border mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" name="q" value="{{ filtro_q }}" placeholder="Buscar por RUT o nombre..." class="sm:col-span-2 border rounded px-3 py-2 text-sm">
+            <select name="estado" class="border rounded px-3 py-2 text-sm bg-white">
+                <option value="">Todos los estados</option>
+                <option value="P" {% if filtro_estado == 'P' %}selected{% endif %}>Pendiente</option>
+                <option value="A" {% if filtro_estado == 'A' %}selected{% endif %}>Aprobada</option>
+                <option value="R" {% if filtro_estado == 'R' %}selected{% endif %}>Rechazada</option>
+            </select>
+            <div class="flex gap-2">
+                <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded text-sm font-semibold flex-1">Filtrar</button>
+                <a href="/justificaciones" class="bg-gray-300 text-gray-800 px-3 py-2 rounded text-sm font-semibold">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="py-3 px-4">ID</th>
+                        <th class="py-3 px-4">Asistencia Asociada</th>
+                        <th class="py-3 px-4">Trabajador</th>
+                        <th class="py-3 px-4">Motivo</th>
+                        <th class="py-3 px-4">Estado</th>
+                        <th class="py-3 px-4 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for j in justificaciones %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4 font-bold text-gray-500">#{{ j.id_pk }}</td>
+                        <td class="py-3 px-4 font-semibold">#{{ j.id_asistencia }} ({{ j.fecha_asistencia.strftime('%d/%m/%Y') }})</td>
+                        <td class="py-3 px-4">{{ j.nombres }} {{ j.apellido_paterno }}</td>
+                        <td class="py-3 px-4">{{ j.motivo_val }}</td>
+                        <td class="py-3 px-4">
+                            {% if j.estado_val == 'A' %}
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">Aprobada</span>
+                            {% elif j.estado_val == 'R' %}
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Rechazada</span>
+                            {% else %}
+                                <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-bold">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-center space-x-2">
+                            {% if j.estado_val == 'P' %}
+                                <a href="/justificaciones/resolver/{{ j.id_pk }}/A" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-emerald-700">Aprobar</a>
+                                <a href="/justificaciones/resolver/{{ j.id_pk }}/R" class="bg-red-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-red-700">Rechazar</a>
+                            {% else %}
+                                <span class="text-xs text-gray-400">Resuelta</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-gray-500">No hay justificaciones registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

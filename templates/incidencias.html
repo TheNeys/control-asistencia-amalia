@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incidencias de Marcaje - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-3 sm:p-8">
+    <div class="max-w-6xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md">
+        <div class="mb-6">
+            <a href="/dashboard" class="text-xs sm:text-sm text-gray-600 hover:text-blue-600 font-semibold">← Volver al Menú Principal</a>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">Incidencias de Marcaje (Olvidos de Salida)</h1>
+            <p class="text-xs text-gray-500 mt-1">Regulariza las jornadas donde el trabajador marcó su entrada pero olvidó registrar la salida. Cada ajuste queda respaldado en auditoría.</p>
+        </div>
+
+        {% include 'partials/_flash.html' %}
+
+        <!-- Bloque 1: Salidas pendientes de cierre -->
+        <h2 class="text-base font-bold text-red-700 mb-3">1. Salidas Pendientes de Regularización</h2>
+        <div class="overflow-x-auto rounded-lg border border-red-200 mb-8">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-red-800 text-white">
+                        <th class="py-3 px-4">ID Asist.</th>
+                        <th class="py-3 px-4">Fecha</th>
+                        <th class="py-3 px-4">Trabajador</th>
+                        <th class="py-3 px-4">Caso Detectado</th>
+                        <th class="py-3 px-4">Regularización de Salida</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-red-100 bg-red-50/30">
+                    {% for p in pendientes %}
+                    <tr>
+                        <td class="py-3 px-4 font-bold">#{{ p.id_asistencia }}</td>
+                        <td class="py-3 px-4 font-semibold">{{ p.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ p.nombres }} {{ p.apellido_paterno }} ({{ p.rut_trabajador }})</td>
+                        <td class="py-3 px-4">
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold">Olvido de Salida (Entró {{ p.entrada_fmt }})</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <form method="POST" action="/incidencias/regularizar/{{ p.id_asistencia }}" class="flex flex-col sm:flex-row gap-2">
+                                <input type="time" name="hora_manual" required title="Hora real de salida" class="border rounded px-2 py-1 text-xs bg-white">
+                                <input type="text" name="motivo" placeholder="Motivo obligatorio..." required class="border rounded px-2 py-1 text-xs bg-white min-w-[180px]">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-bold">
+                                    Regularizar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-gray-500">No hay salidas pendientes de regularización.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bloque 2: Historial de salidas regularizadas -->
+        <h2 class="text-base font-bold text-gray-800 mb-3">2. Historial de Salidas Regularizadas</h2>
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="py-3 px-4">ID Inc.</th>
+                        <th class="py-3 px-4">ID Asist.</th>
+                        <th class="py-3 px-4">Fecha Turno</th>
+                        <th class="py-3 px-4">Trabajador</th>
+                        <th class="py-3 px-4">Tipo</th>
+                        <th class="py-3 px-4">Motivo</th>
+                        <th class="py-3 px-4">Administrador</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for h in historial %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4 font-bold text-gray-500">#{{ h.id_pk }}</td>
+                        <td class="py-3 px-4">#{{ h.id_asistencia }}</td>
+                        <td class="py-3 px-4">{{ h.fecha_asistencia.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ h.nombres }} {{ h.apellido_paterno }}</td>
+                        <td class="py-3 px-4">
+                            <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-bold">Salida no marcada (S)</span>
+                        </td>
+                        <td class="py-3 px-4">{{ h.motivo_val }}</td>
+                        <td class="py-3 px-4 text-gray-600">{{ h.admin_nombre }} {{ h.admin_apellido }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-6 text-center text-gray-500">Aún no se han regularizado salidas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

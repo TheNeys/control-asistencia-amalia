@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horas Extraordinarias - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-3 sm:p-8">
+    <div class="max-w-5xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-md">
+        <div class="mb-6">
+            <a href="/dashboard" class="text-xs sm:text-sm text-gray-600 hover:text-blue-600 font-semibold">← Volver al Menú Principal</a>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">Gestión de Horas Extraordinarias</h1>
+            <p class="text-xs text-gray-500 mt-1">Solo se consideran válidas las horas extras autorizadas o aprobadas por el administrador.</p>
+        </div>
+
+        {% include 'partials/_flash.html' %}
+
+        <!-- Autorizar horas extras -->
+        <form method="POST" action="/horas-extras/autorizar" class="bg-blue-50/60 p-3 sm:p-4 rounded-lg border border-blue-200 mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Trabajador</label>
+                <select name="rut_trabajador" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+                    <option value="">Selecciona trabajador...</option>
+                    {% for t in trabajadores %}
+                    <option value="{{ t.rut }}">{{ t.nombres }} {{ t.apellido_paterno }} ({{ t.rut }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Fecha</label>
+                <input type="date" name="fecha" value="{{ hoy_iso }}" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Horas Autorizadas</label>
+                <input type="number" step="0.5" min="0.5" max="12" name="cantidad_horas" placeholder="Ej: 2" required class="w-full border rounded px-3 py-2 text-sm bg-white">
+            </div>
+            <div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold">
+                    Autorizar Horas
+                </button>
+            </div>
+        </form>
+
+        <form method="GET" action="/horas-extras" class="bg-gray-50 p-3 rounded-lg border mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" name="q" value="{{ filtro_q }}" placeholder="Buscar por RUT o trabajador..." class="sm:col-span-2 border rounded px-3 py-2 text-sm">
+            <select name="estado" class="border rounded px-3 py-2 text-sm bg-white">
+                <option value="">Todos los estados</option>
+                <option value="P" {% if filtro_estado == 'P' %}selected{% endif %}>Pendiente</option>
+                <option value="A" {% if filtro_estado == 'A' %}selected{% endif %}>Aprobada</option>
+                <option value="R" {% if filtro_estado == 'R' %}selected{% endif %}>Rechazada</option>
+            </select>
+            <div class="flex gap-2">
+                <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded text-sm font-semibold flex-1">Filtrar</button>
+                <a href="/horas-extras" class="bg-gray-300 text-gray-800 px-3 py-2 rounded text-sm font-semibold">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-lg border border-gray-200">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="py-3 px-4">ID</th>
+                        <th class="py-3 px-4">Fecha Turno</th>
+                        <th class="py-3 px-4">Trabajador</th>
+                        <th class="py-3 px-4">Cantidad Horas</th>
+                        <th class="py-3 px-4">Estado</th>
+                        <th class="py-3 px-4 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for h in horas_extras %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="py-3 px-4 font-bold text-gray-500">#{{ h.id_pk }}</td>
+                        <td class="py-3 px-4 font-semibold">{{ h.fecha_asistencia.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ h.nombres }} {{ h.apellido_paterno }} ({{ h.rut_trabajador }})</td>
+                        <td class="py-3 px-4 font-bold text-blue-700">{{ h.cantidad_horas }} hrs</td>
+                        <td class="py-3 px-4">
+                            {% if h.estado_aprobacion == 'A' %}
+                                <span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">Aprobada</span>
+                            {% elif h.estado_aprobacion == 'R' %}
+                                <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">Rechazada</span>
+                            {% else %}
+                                <span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-bold">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-center space-x-2">
+                            {% if h.estado_aprobacion == 'P' %}
+                                <a href="/horas-extras/resolver/{{ h.id_pk }}/A" class="bg-emerald-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-emerald-700">Aprobar</a>
+                                <a href="/horas-extras/resolver/{{ h.id_pk }}/R" class="bg-red-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-red-700">Rechazar</a>
+                            {% else %}
+                                <span class="text-xs text-gray-400">Procesada</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-6 text-center text-gray-500">No hay solicitudes de horas extraordinarias.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

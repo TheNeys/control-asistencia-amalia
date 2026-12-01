@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Trabajador - Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-3 sm:p-8">
+    {% set es_admin = (trabajador.id_perfil == '1' or trabajador.id_perfil == 1) %}
+    {% set es_mi_cuenta = (trabajador.rut == session.get('rut_usuario')) %}
+
+    <div class="max-w-xl mx-auto bg-white p-5 sm:p-6 rounded-lg shadow-md">
+        
+        <div class="mb-6">
+            <a href="/trabajadores" class="inline-flex items-center text-xs sm:text-sm text-gray-600 hover:text-blue-600 mb-2 font-semibold transition duration-150">
+                ← Volver a Trabajadores
+            </a>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Editar Trabajador</h1>
+            <p class="text-xs sm:text-sm text-gray-500">Actualiza los datos personales, estado o huella vinculada.</p>
+        </div>
+
+        {% if error %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 text-xs sm:text-sm" role="alert">
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form action="/trabajadores/editar/{{ trabajador.rut }}" method="POST" class="space-y-4">
+            
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-700">RUT (Clave Primaria - No modificable)</label>
+                <input type="text" id="rut_fijo" value="{{ trabajador.rut }}" readonly disabled class="mt-1 block w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed font-semibold text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-700">Nombres</label>
+                <input type="text" name="nombres" value="{{ trabajador.nombres }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700">Apellido Paterno</label>
+                    <input type="text" name="apellido_paterno" value="{{ trabajador.apellido_paterno }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700">Apellido Materno</label>
+                    <input type="text" name="apellido_materno" value="{{ trabajador.apellido_materno }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-700">Correo Electrónico</label>
+                <input type="email" name="correo" value="{{ trabajador.correo_electronico }}" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm text-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700">
+                        Perfil de Usuario {% if es_admin %}<span class="text-purple-700 text-xs">(Protegido)</span>{% endif %}
+                    </label>
+                    {% if es_admin %}
+                        <input type="hidden" name="id_perfil" value="1">
+                        <input type="text" value="1 - Administrador (No modificable)" readonly disabled class="mt-1 block w-full p-2 border border-purple-200 rounded-md bg-purple-50 text-purple-800 cursor-not-allowed font-semibold text-sm">
+                    {% else %}
+                        <select name="id_perfil" class="mt-1 block w-full p-2 border border-gray-300 rounded-md bg-white text-sm">
+                            <option value="1">1 - Administrador</option>
+                            <option value="2" {% if trabajador.id_perfil == '2' or trabajador.id_perfil == 2 %}selected{% endif %}>2 - Vendedor</option>
+                            <option value="3" {% if trabajador.id_perfil == '3' or trabajador.id_perfil == 3 %}selected{% endif %}>3 - Cajero</option>
+                        </select>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700">Estado en el Sistema</label>
+                    {% if es_mi_cuenta %}
+                        <input type="hidden" name="estado" value="1">
+                        <input type="text" value="Activo (Sesión en curso)" readonly disabled class="mt-1 block w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed font-semibold text-sm">
+                    {% else %}
+                        <select name="estado" class="mt-1 block w-full p-2 border border-gray-300 rounded-md bg-white text-sm">
+                            <option value="1" {% if trabajador.estado == '1' or trabajador.estado == 1 %}selected{% endif %}>Activo</option>
+                            <option value="0" {% if trabajador.estado == '0' or trabajador.estado == 0 %}selected{% endif %}>Inactivo</option>
+                        </select>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Bloque Visual de Re-enrolamiento Biométrico -->
+            <div id="caja-huella-edit" class="p-4 rounded-lg border border-emerald-200 bg-emerald-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 transition-colors">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div id="icono-huella-edit" class="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-800">Huella Biométrica Activa</p>
+                        <p id="estado-huella-edit" class="text-xs text-emerald-700 font-medium">Vinculada al RUT {{ trabajador.rut }}</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-reenrolar" onclick="simularReenrolamiento()"
+                    class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2 px-3.5 rounded-lg transition shrink-0">
+                    Re-enrolar Huella
+                </button>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-4">
+                <a href="/trabajadores" class="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 font-semibold text-sm">Cancelar</a>
+                <button type="submit" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 font-semibold shadow text-sm">Guardar Cambios</button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        function simularReenrolamiento() {
+            const rut = document.getElementById('rut_fijo').value.trim();
+            const estado = document.getElementById('estado-huella-edit');
+            const btn = document.getElementById('btn-reenrolar');
+
+            btn.disabled = true;
+            btn.textContent = 'Escaneando...';
+            estado.textContent = 'Actualizando lectura biométrica...';
+            estado.className = 'text-xs text-blue-600 font-semibold animate-pulse';
+
+            setTimeout(() => {
+                estado.textContent = `Nueva huella vinculada al RUT ${rut} correctamente.`;
+                estado.className = 'text-xs text-emerald-700 font-bold';
+                btn.textContent = 'Re-enrolar Huella';
+                btn.disabled = false;
+            }, 700);
+        }
+    </script>
+</body>
+</html>

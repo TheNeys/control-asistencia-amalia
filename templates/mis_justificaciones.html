@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Justificaciones - Comercial Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="/portal-trabajador" class="text-xs sm:text-sm text-blue-400 hover:underline font-semibold">← Volver al Marcaje</a>
+                <h1 class="text-2xl font-bold mt-1">Mis Justificaciones</h1>
+            </div>
+            <a href="/salir" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg">Cerrar Sesión</a>
+        </div>
+
+        {% include 'partials/_flash.html' %}
+
+        <form method="POST" action="/justificaciones/crear" class="bg-slate-900/80 border border-slate-700 p-4 rounded-xl mb-6 space-y-3">
+            <h2 class="text-sm font-bold text-blue-300">Enviar Nueva Justificación Asociada a Asistencia</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Evento de Asistencia</label>
+                    <select name="id_asistencia" required class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white">
+                        {% for e in eventos %}
+                        <option value="{{ e.id_asistencia }}">
+                            #{{ e.id_asistencia }} - {{ e.fecha.strftime('%d/%m/%Y') }} (Estado: {{ e.estado_asistencia }})
+                        </option>
+                        {% else %}
+                        <option value="">No tienes atrasos o inasistencias pendientes</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Motivo</label>
+                    <input type="text" name="motivo" placeholder="Describe el motivo..." required class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm">
+                    Enviar Justificación
+                </button>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-slate-950 text-slate-300">
+                        <th class="py-3 px-4">Fecha Evento</th>
+                        <th class="py-3 px-4">Motivo</th>
+                        <th class="py-3 px-4">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    {% for j in justificaciones %}
+                    <tr>
+                        <td class="py-3 px-4 font-semibold">{{ j.fecha_asistencia.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ j.motivo_val }}</td>
+                        <td class="py-3 px-4">
+                            {% if j.estado_val == 'A' %}
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded text-xs font-bold">Aprobada</span>
+                            {% elif j.estado_val == 'R' %}
+                                <span class="bg-red-500/20 text-red-300 px-2 py-1 rounded text-xs font-bold">Rechazada</span>
+                            {% else %}
+                                <span class="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-xs font-bold">Pendiente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="py-6 text-center text-slate-400">No has enviado justificaciones.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

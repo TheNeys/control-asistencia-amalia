@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Días Feriados - Comercial Amalia e Hijos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4 sm:p-8">
+    <div class="max-w-3xl mx-auto bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="/portal-trabajador" class="text-xs sm:text-sm text-blue-400 hover:underline font-semibold">← Volver al Marcaje</a>
+                <h1 class="text-2xl font-bold mt-1">Calendario de Días Feriados</h1>
+            </div>
+            <a href="/salir" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg">
+                Cerrar Sesión
+            </a>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                    <tr class="bg-slate-950 text-slate-300">
+                        <th class="py-3 px-4">Fecha</th>
+                        <th class="py-3 px-4">Descripción del Feriado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    {% for f in feriados %}
+                    <tr class="hover:bg-slate-700/40">
+                        <td class="py-3 px-4 font-bold text-blue-300">{{ f.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td class="py-3 px-4">{{ f.descripcion }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="py-6 text-center text-slate-400">No hay feriados registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
