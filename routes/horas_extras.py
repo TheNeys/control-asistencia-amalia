@@ -94,7 +94,6 @@ def autorizar():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # Buscar asistencia del trabajador en esa fecha para vincular id_asistencia
     cursor.execute(
         "SELECT id_asistencia FROM asistencia WHERE rut_trabajador = %s AND fecha = %s ORDER BY id_asistencia DESC LIMIT 1",
         (rut_trabajador, fecha_obj)

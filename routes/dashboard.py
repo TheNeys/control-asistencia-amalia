@@ -13,7 +13,6 @@ def panel_admin():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # Total de trabajadores operativos activos (excluye perfil 1 = Administrador)
     cursor.execute("""
         SELECT COUNT(*) AS total
         FROM trabajador
@@ -21,7 +20,6 @@ def panel_admin():
     """)
     total_activos = cursor.fetchone()['total']
 
-    # Presentes en este momento: tienen entrada hoy y aún no han marcado salida
     cursor.execute("""
         SELECT COUNT(DISTINCT a.rut_trabajador) AS presentes
         FROM asistencia a
@@ -34,7 +32,6 @@ def panel_admin():
     """, (hoy,))
     presentes = cursor.fetchone()['presentes']
 
-    # Con atraso hoy
     cursor.execute("""
         SELECT COUNT(DISTINCT a.rut_trabajador) AS atrasos
         FROM asistencia a
@@ -46,7 +43,6 @@ def panel_admin():
     """, (hoy,))
     atrasos = cursor.fetchone()['atrasos']
 
-    # Trabajadores operativos activos que aún no registran entrada hoy
     cursor.execute("""
         SELECT COUNT(*) AS ausentes
         FROM trabajador t
@@ -84,7 +80,6 @@ def portal_trabajador():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # Solo bloquear si existe una entrada real abierta (con hora de ingreso y sin salida) de un día anterior
     cursor.execute("""
         SELECT * FROM asistencia
         WHERE rut_trabajador = %s

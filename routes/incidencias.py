@@ -13,7 +13,6 @@ def listar():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # Solo salidas pendientes de regularización (entrada registrada y salida pendiente)
     cursor.execute("""
         SELECT a.*, t.nombres, t.apellido_paterno, t.apellido_materno
         FROM asistencia a

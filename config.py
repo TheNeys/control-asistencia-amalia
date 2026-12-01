@@ -7,7 +7,6 @@ class Config:
     DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
     DB_NAME = os.environ.get('DB_NAME', 'minimarket')
 
-    # Control de acceso por IP (Tailscale / Terminal del local)
     RESTRICCION_IP_ACTIVA = True
     IPS_LOCAL_AUTORIZADAS = [
         '127.0.0.1',

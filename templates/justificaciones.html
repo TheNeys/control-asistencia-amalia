@@ -16,7 +16,6 @@
 
         {% include 'partials/_flash.html' %}
 
-        <!-- Filtros -->
         <form method="GET" action="/justificaciones" class="bg-gray-50 p-3 rounded-lg border mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input type="text" name="q" value="{{ filtro_q }}" placeholder="Buscar por RUT o nombre..." class="sm:col-span-2 border rounded px-3 py-2 text-sm">
             <select name="estado" class="border rounded px-3 py-2 text-sm bg-white">

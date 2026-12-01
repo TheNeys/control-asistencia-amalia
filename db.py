@@ -11,7 +11,6 @@ def conectar_db():
     )
 
 def inicializar_bd():
-    # Conecta primero al servidor MySQL sin elegir base de datos para crear 'minimarket' si no existe
     conexion = mysql.connector.connect(
         host=Config.DB_HOST,
         user=Config.DB_USER,

@@ -22,7 +22,6 @@ def login():
             if clave_bd.startswith(('pbkdf2:', 'scrypt:')):
                 clave_valida = check_password_hash(clave_bd, pass_ingresada)
             elif clave_bd == pass_ingresada:
-                # Migra automáticamente claves antiguas en texto plano a formato encriptado
                 clave_valida = True
                 nuevo_hash = generate_password_hash(pass_ingresada)
                 cursor.execute("UPDATE trabajador SET contrasena = %s WHERE rut = %s", (nuevo_hash, rut_ingresado))

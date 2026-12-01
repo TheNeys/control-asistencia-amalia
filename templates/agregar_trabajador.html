@@ -75,7 +75,6 @@
                 <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" id="password" name="password" type="password" placeholder="********" required>
             </div>
 
-            <!-- Panel Sensor Biométrico Interactivo (todo el recuadro es presionable) -->
             <button type="button" id="caja-huella" onclick="simularEnrolamiento()"
                 class="w-full text-left mb-6 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-blue-400 hover:bg-slate-100 active:scale-[0.99] flex items-center gap-3.5 transition-all cursor-pointer focus:outline-none">
                 <div id="icono-huella" class="w-12 h-12 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
@@ -105,7 +104,6 @@
         let intentosHuella = 0;
         let escaneando = false;
 
-        // Si se cambia el RUT después de capturar, reinicia el panel biométrico
         document.getElementById('rut').addEventListener('input', function () {
             if (huellaCapturada || intentosHuella > 0) {
                 huellaCapturada = false;
@@ -123,7 +121,6 @@
             }
         });
 
-        // Bloquear envío si aún no se vincula la huella
         document.getElementById('form-trabajador').addEventListener('submit', function (e) {
             if (!huellaCapturada) {
                 e.preventDefault();

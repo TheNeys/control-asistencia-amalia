@@ -225,7 +225,6 @@ def eliminar(rut):
         flash("Las cuentas con perfil Administrador no pueden eliminarse; edita su estado a Inactivo si corresponde.", "error")
         return redirect(url_for('trabajadores.listar'))
 
-    # Verificar integridad referencial antes de eliminar
     dependencias = [
         ("asistencia", "rut_trabajador", "registros de asistencia"),
         ("jornada_laboral", "rut_trabajador", "jornadas laborales asignadas"),

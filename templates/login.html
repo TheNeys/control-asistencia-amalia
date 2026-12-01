@@ -8,7 +8,6 @@
 </head>
 <body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4 select-none">
 
-    <!-- Pantalla Principal Biométrica -->
     <div class="w-full max-w-md flex flex-col items-center text-center">
         <p class="text-xs sm:text-sm tracking-[0.25em] text-slate-400 uppercase font-semibold mb-2">
             Comercial Amalia e Hijos
@@ -18,12 +17,10 @@
             00:00:00
         </div>
 
-        <!-- Mensaje de intentos de huella (con altura reservada para no chocar con el botón) -->
         <div class="min-h-[3.5rem] flex items-center justify-center px-2 mb-4">
             <p id="mensaje-huella" class="text-amber-400 font-semibold text-sm sm:text-base leading-snug"></p>
         </div>
 
-        <!-- Botón Sensor de Huella Simulado -->
         <button id="btn-huella" type="button" onclick="simularHuella()"
             class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-slate-800/90 border-2 border-slate-600 hover:border-blue-400 active:scale-95 flex items-center justify-center shadow-2xl transition duration-200 focus:outline-none">
             <svg class="w-14 h-14 sm:w-20 sm:h-20 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
@@ -41,7 +38,6 @@
         </button>
     </div>
 
-    <!-- Modal de Acceso por Contingencia / Login con Credenciales -->
     <div id="modal-login" class="fixed inset-0 bg-black/75 backdrop-blur-sm {% if error %}flex{% else %}hidden{% endif %} items-center justify-center p-4 z-50">
         <div class="bg-white text-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8">
             <div class="text-center mb-5">

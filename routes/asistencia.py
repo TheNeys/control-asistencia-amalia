@@ -61,7 +61,6 @@ def registrar_entrada():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # 1. Bloquear solo si existe una entrada real abierta (con hora_ingreso_real y sin salida)
     cursor.execute(
         """
         SELECT * FROM asistencia
@@ -89,7 +88,6 @@ def registrar_entrada():
         conexion.close()
         return redirect(url_for('dashboard.portal_trabajador'))
 
-    # 2. Verificar si ya completó su jornada hoy
     cursor.execute(
         """
         SELECT * FROM asistencia
@@ -104,7 +102,6 @@ def registrar_entrada():
         conexion.close()
         return redirect(url_for('dashboard.portal_trabajador'))
 
-    # 3. Exigir que tenga jornada laboral asignada para hoy
     jornada = obtener_jornada_fecha(cursor, rut, hoy)
     if not jornada:
         cursor.close()

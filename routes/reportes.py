@@ -53,12 +53,10 @@ def resumen():
     conexion = conectar_db()
     cursor = conexion.cursor(dictionary=True)
 
-    # Días hábiles del período: lunes a viernes descontando feriados
     cursor.execute("SELECT fecha FROM feriados WHERE fecha BETWEEN %s AND %s", (fecha_desde, fecha_hasta))
     set_feriados = {fila['fecha'] for fila in cursor.fetchall()}
     dias_habiles = contar_dias_habiles(fecha_desde, fecha_hasta, set_feriados)
 
-    # Trabajadores operativos (excluye perfil 1 = Administrador)
     cursor.execute("""
         SELECT rut, nombres, apellido_paterno, apellido_materno, id_perfil
         FROM trabajador
@@ -107,7 +105,6 @@ def resumen():
             'horas_totales': horas_totales
         })
 
-    # Logs recientes de auditoría administrativa
     pk_aud = detectar_pk(cursor, 'registro_auditoria') or 'id_auditoria'
     cols_aud = obtener_columnas(cursor, 'registro_auditoria')
     col_accion = elegir_columna(cols_aud, ['accion', 'tipo_accion', 'evento', 'actividad', 'operacion'])

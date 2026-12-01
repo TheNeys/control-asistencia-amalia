@@ -37,7 +37,6 @@ def listar():
     asegurar_columna_fecha_jornada(cursor)
     conexion.commit()
 
-    # Trabajadores operativos activos (excluye perfil 1 = Administrador)
     cursor.execute("""
         SELECT rut, nombres, apellido_paterno, apellido_materno
         FROM trabajador
@@ -49,7 +48,6 @@ def listar():
     if not rut_sel and trabajadores:
         rut_sel = trabajadores[0]['rut']
 
-    # Días ya asignados al trabajador seleccionado en el mes/año visible
     asignados_mes = {}
     if rut_sel:
         cursor.execute("""
@@ -64,11 +62,9 @@ def listar():
                 'horario': f"{formatear_hora(fila['hora_ingreso_prog'])[:5]}-{formatear_hora(fila['hora_salida_prog'])[:5]}"
             }
 
-    # Feriados del mes visible
     cursor.execute("SELECT fecha, descripcion FROM feriados WHERE YEAR(fecha) = %s AND MONTH(fecha) = %s", (anio, mes))
     feriados_mes = {f['fecha'].strftime('%Y-%m-%d'): f['descripcion'] for f in cursor.fetchall()}
 
-    # Matriz del calendario
     semanas_raw = calendar.monthcalendar(anio, mes)
     calendario_semanas = []
     for semana in semanas_raw:
@@ -94,7 +90,6 @@ def listar():
     next_mes = 1 if mes == 12 else mes + 1
     next_anio = anio + 1 if mes == 12 else anio
 
-    # Consultar jornadas solo de trabajadores operativos y agruparlas por trabajador
     sql = """
         SELECT j.*, t.nombres, t.apellido_paterno, t.apellido_materno
         FROM jornada_laboral j
